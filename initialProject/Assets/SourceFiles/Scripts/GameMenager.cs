@@ -19,6 +19,7 @@ public class GameMenager : MonoBehaviour
     [SerializeField] private string cenaMenu = "MenuPrincipal";
     [SerializeField] private string cenaGameplay = "GetStarted_Scene";
     [SerializeField] private string cenaGUI = "CenaGUI";
+    [SerializeField] private string cenaWinGame = "CenaWinGame";
 
     [Header("Status")]
     public GameState estadoAtual;
@@ -42,8 +43,8 @@ public class GameMenager : MonoBehaviour
         CoinEventManager coinEvent = FindObjectOfType<CoinEventManager>();
         if(coinEvent.RemainingCoins <= 0)
         {
-            Debug.Log("<color=yellow>[GameManager]</color> Todas as moedas coletadas! Transição para o MenuPrincipal.");
-            CarregarCena(cenaMenu);
+            Debug.Log("<color=yellow>[GameManager]</color> Todas as moedas coletadas! Transição para a CenaWinGame.");
+            CarregarCena(cenaWinGame);
         }
     }
 
