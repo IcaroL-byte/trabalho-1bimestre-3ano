@@ -9,7 +9,8 @@ public class GameMenager : MonoBehaviour
     {
         Iniciando,
         MenuPrincipal,
-        Gameplay
+        Gameplay,
+        WinGame
     }
 
     public static GameMenager Instance { get; private set; }
@@ -24,7 +25,12 @@ public class GameMenager : MonoBehaviour
     [Header("Status")]
     public GameState estadoAtual;
 
+    [Header("Resultado da Partida")]
+    [Tooltip("ID do jogador vencedor (0 = Empate, 1 = Player 1, 2 = Player 2).")]
+    public int idVencedor = 0;
+
     private PlayerInput _playerInputNaCena;
+    private bool _transicaoWinIniciada = false;
 
     private void Awake()
     {
@@ -40,10 +46,20 @@ public class GameMenager : MonoBehaviour
 
     void LateUpdate()
     {
+        // Só verifica se estiver ativamente no estado de Gameplay e se ainda não iniciou a transição
+        if (estadoAtual != GameState.Gameplay || _transicaoWinIniciada) return;
+
         CoinEventManager coinEvent = FindObjectOfType<CoinEventManager>();
-        if(coinEvent.RemainingCoins <= 0)
+
+        if (coinEvent != null && coinEvent.RemainingCoins <= 0)
         {
-            Debug.Log("<color=yellow>[GameManager]</color> Todas as moedas coletadas! Transição para a CenaWinGame.");
+            _transicaoWinIniciada = true;
+
+            // Salva o ID do vencedor antes de trocar de cena
+            idVencedor = coinEvent.GetWinnerID();
+
+            Debug.Log($"<color=yellow>[GameManager]</color> Todas as moedas coletadas! Vencedor registrado: Player {idVencedor}. Carregando {cenaWinGame}.");
+
             CarregarCena(cenaWinGame);
         }
     }
@@ -56,7 +72,7 @@ public class GameMenager : MonoBehaviour
 
     private void Start()
     {
-        // Garante que o jogo comece carregando a primeira cena lógica (se essa for a intenção do projeto)
+        // Garante que o jogo comece carregando a primeira cena lógica
         CarregarCena(cenaSplash);
     }
 
@@ -85,13 +101,16 @@ public class GameMenager : MonoBehaviour
         switch (estadoAtual)
         {
             case GameState.Iniciando:
-                // Normalmente não há a necessidade de configurar nada aqui, pois a cena de splash é apenas um placeholder
                 break;
             case GameState.Gameplay:
+                _transicaoWinIniciada = false; // Reseta a trava ao entrar na partida
                 IniciarConfiguracaoGameplay();
                 break;
             case GameState.MenuPrincipal:
-                Time.timeScale = 1f; // Garante que o jogo não esteja pausado no menu
+                Time.timeScale = 1f; // Garante tempo normal no menu
+                break;
+            case GameState.WinGame:
+                Time.timeScale = 1f;
                 break;
         }
     }
@@ -144,17 +163,15 @@ public class GameMenager : MonoBehaviour
 
         if (cena.name == cenaMenu)
             TrocarEstado(GameState.MenuPrincipal);
-        
+
+        if (cena.name == cenaWinGame)
+            TrocarEstado(GameState.WinGame);
     }
 
-    // Handler geral para todas as cenas carregadas (não remove a inscrição)
+    // Handler geral para todas as cenas carregadas
     private void OnSceneLoaded_General(Scene cena, LoadSceneMode modo)
     {
-        // Ajusta estado conforme a cena recém carregada (garante comportamento também quando a cena
-        // já estava aberta no editor ao pressionar Play)
         AtualizarEstadoParaCena(cena.name);
-
-        // Garante que apenas 1 AudioListener esteja ativo após um carregamento de cena
         GarantirAudioListenerUnico();
     }
 
@@ -169,11 +186,12 @@ public class GameMenager : MonoBehaviour
             TrocarEstado(GameState.MenuPrincipal);
         else if (nomeCena == cenaGameplay)
             TrocarEstado(GameState.Gameplay);
+        else if (nomeCena == cenaWinGame)
+            TrocarEstado(GameState.WinGame);
     }
 
     private IEnumerator ConfigurarPlayerInputRoutine()
     {
-        // Espera o fim do frame para garantir que os objetos de Awake/Start da cena carregada rodaram
         yield return new WaitForEndOfFrame();
 
         _playerInputNaCena = Object.FindFirstObjectByType<PlayerInput>();
@@ -189,14 +207,11 @@ public class GameMenager : MonoBehaviour
         }
     }
 
-    // Garante que exista apenas 1 AudioListener ativo na cena; desativa os demais.
-    // Isso resolve o erro: "There are 2 audio listeners in the scene..."
     private void GarantirAudioListenerUnico()
     {
         var listeners = FindObjectsOfType<AudioListener>();
         if (listeners == null || listeners.Length <= 1) return;
 
-        // Tentaremos manter preferencialmente um AudioListener habilitado que esteja em uma Camera ativa.
         AudioListener manter = null;
 
         foreach (var l in listeners)
@@ -212,7 +227,6 @@ public class GameMenager : MonoBehaviour
 
         if (manter == null)
         {
-            // se não encontramos por câmera, pegamos o primeiro habilitado
             foreach (var l in listeners)
             {
                 if (l != null && l.enabled)
@@ -225,7 +239,6 @@ public class GameMenager : MonoBehaviour
 
         if (manter == null)
         {
-            // fallback: escolher o primeiro disponível
             manter = listeners[0];
         }
 
@@ -259,7 +272,7 @@ public class GameMenager : MonoBehaviour
     public void SairDoJogo()
     {
 #if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
+        UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
 #endif

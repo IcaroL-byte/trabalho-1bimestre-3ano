@@ -13,19 +13,13 @@ public class CoinEventManager : MonoBehaviour
 
     private void Start()
     {
-        // Conta automaticamente a quantidade inicial de moedas presentes na cena
         UpdateRemainingCoinsCount();
     }
-
-    /// <summary>
-    /// Busca na cena os itens coletáveis e define a contagem inicial de moedas restantes.
-    /// </summary>
 
     public void UpdateRemainingCoinsCount()
     {
         int pickupCount = FindObjectsByType<Pickup>(FindObjectsSortMode.None).Length;
 
-        // Caso seu projeto use também o script 'CoinPickup', soma a quantidade total
         Type coinPickupType = Type.GetType("CoinPickup");
         if (coinPickupType != null)
         {
@@ -35,9 +29,6 @@ public class CoinEventManager : MonoBehaviour
         RemainingCoins = pickupCount;
     }
 
-    /// <summary>
-    /// Retorna o total de moedas de um jogador específico.
-    /// </summary>
     public int GetCurrentTotal(int playerID)
     {
         if (_playerCoins.TryGetValue(playerID, out int coins))
@@ -58,54 +49,80 @@ public class CoinEventManager : MonoBehaviour
         PlayerOM.CoinCollected -= AddCoins;
     }
 
-    /// <summary>
-    /// Adiciona moedas somente ao jogador informado pelo PlayerID.
-    /// </summary>
     private void AddCoins(int playerID, int amount)
     {
-        // ID inválido não deve receber moedas.
         if (playerID <= 0)
         {
-            Debug.LogWarning(
-                $"[CoinEventManager] Tentativa de adicionar moedas para PlayerID inválido: {playerID}"
-            );
-
+            Debug.LogWarning($"[CoinEventManager] Tentativa de adicionar moedas para PlayerID inválido: {playerID}");
             return;
         }
 
-        // Se o jogador ainda não existe no dicionário,
-        // cria o registro começando em zero.
         if (!_playerCoins.ContainsKey(playerID))
         {
             _playerCoins.Add(playerID, 0);
         }
 
-        // Adiciona as moedas SOMENTE ao PlayerID recebido.
         _playerCoins[playerID] += amount;
-
-        // Subtrai da quantidade global de moedas restantes no mapa
         RemainingCoins = Mathf.Max(0, RemainingCoins - amount);
 
         int totalDoJogador = _playerCoins[playerID];
 
-        // Envia o ID junto com o total.
-        // Somente os componentes daquele PlayerID devem reagir.
+        // Atualiza a velocidade e UI do jogador
         PlayerOM.CoinsAreChanged(playerID, totalDoJogador);
 
         Debug.Log(
             $"<color=yellow>[CoinEventManager]</color> " +
-            $"Player {playerID} recebeu +{amount} moeda(s). " +
-            $"Total individual: {totalDoJogador} | Moedas restantes na cena: {RemainingCoins}"
+            $"Player {playerID} recebeu +{amount} moeda(s). Total: {totalDoJogador} | Restantes: {RemainingCoins}"
         );
+
+        // Verifica se todas as moedas foram coletadas para encerrar o jogo
+        if (RemainingCoins == 0)
+        {
+            CheckWinnerAndEndGame();
+        }
     }
 
     /// <summary>
-    /// Reseta as moedas de um jogador específico.
-    /// Se playerID for 0, reseta todos.
+    /// Retorna o ID do jogador com a maior quantidade de moedas (0 em caso de empate).
     /// </summary>
+    public int GetWinnerID()
+    {
+        int winnerID = 0;
+        int maxCoins = -1;
+        bool tie = false;
+
+        foreach (var pair in _playerCoins)
+        {
+            if (pair.Value > maxCoins)
+            {
+                maxCoins = pair.Value;
+                winnerID = pair.Key;
+                tie = false;
+            }
+            else if (pair.Value == maxCoins && maxCoins > 0)
+            {
+                tie = true;
+            }
+        }
+
+        return tie ? 0 : winnerID;
+    }
+
+    /// <summary>
+    /// Compara a pontuação dos jogadores e dispara o evento EndGame.
+    /// </summary>
+    private void CheckWinnerAndEndGame()
+    {
+        int winnerID = GetWinnerID();
+
+        Debug.Log($"<color=green>[CoinEventManager]</color> Fim de jogo! Vencedor calculado: Player {winnerID}");
+
+        // Invoca o evento GameOver no PlayerOM
+        PlayerOM.EndGame(winnerID);
+    }
+
     public void ResetCoins(int playerID = 0)
     {
-        // Resetar todos os jogadores.
         if (playerID == 0)
         {
             List<int> playerIDs = new List<int>(_playerCoins.Keys);
@@ -113,33 +130,17 @@ public class CoinEventManager : MonoBehaviour
             foreach (int id in playerIDs)
             {
                 _playerCoins[id] = 0;
-
-                // Avisa somente aquele jogador.
                 PlayerOM.CoinsAreChanged(id, 0);
             }
 
-            // Recalcula o total de moedas disponíveis no mapa
             UpdateRemainingCoinsCount();
-
-            Debug.Log(
-                "<color=orange>[CoinEventManager]</color> " +
-                "Moedas de todos os jogadores foram resetadas."
-            );
-
             return;
         }
 
-        // Resetar somente um jogador.
         if (_playerCoins.ContainsKey(playerID))
         {
             _playerCoins[playerID] = 0;
-
             PlayerOM.CoinsAreChanged(playerID, 0);
-
-            Debug.Log(
-                $"<color=orange>[CoinEventManager]</color> " +
-                $"Moedas do Player {playerID} foram resetadas."
-            );
         }
     }
 }
