@@ -18,15 +18,7 @@ public class CoinEventManager : MonoBehaviour
 
     public void UpdateRemainingCoinsCount()
     {
-        int pickupCount = FindObjectsByType<Pickup>(FindObjectsSortMode.None).Length;
-
-        Type coinPickupType = Type.GetType("CoinPickup");
-        if (coinPickupType != null)
-        {
-            pickupCount += FindObjectsByType(coinPickupType, FindObjectsSortMode.None).Length;
-        }
-
-        RemainingCoins = pickupCount;
+        RemainingCoins = FindObjectsByType<Coin>(FindObjectsSortMode.None).Length;
     }
 
     public int GetCurrentTotal(int playerID)
@@ -63,7 +55,7 @@ public class CoinEventManager : MonoBehaviour
         }
 
         _playerCoins[playerID] += amount;
-        RemainingCoins = Mathf.Max(0, RemainingCoins - amount);
+        RemainingCoins = Mathf.Max(0, RemainingCoins - 1);
 
         int totalDoJogador = _playerCoins[playerID];
 

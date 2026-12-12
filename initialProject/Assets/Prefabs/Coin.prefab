@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5411856042493721466}
   - component: {fileID: 4098386810280309785}
   - component: {fileID: 7481513407943435045}
-  - component: {fileID: 9059402139398279725}
+  - component: {fileID: -5499270917046091992}
   m_Layer: 0
   m_Name: Coin
   m_TagString: Untagged
@@ -115,7 +115,7 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
---- !u!114 &9059402139398279725
+--- !u!114 &-5499270917046091992
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -124,7 +124,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4735201437428931094}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 132bfde19bb28764b8a3cb3716878859, type: 3}
+  m_Script: {fileID: 11500000, guid: fc0159a77d3cac6448a34ae0cd5cd20e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CoinPickup
+  m_EditorClassIdentifier: Assembly-CSharp::Coin
+  hitsToCollect: 5
   coinValue: 1
+  collectEffect: {fileID: 0}
