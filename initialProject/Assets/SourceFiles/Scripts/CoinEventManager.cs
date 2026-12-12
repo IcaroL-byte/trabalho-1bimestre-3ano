@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class CoinEventManager : MonoBehaviour
 {
     [Header("Status da Fase")]
-    [Tooltip("Quantidade de moedas restantes no mapa.")]
+    [Tooltip("Quantidade de moedas (objetos) restantes no mapa.")]
     public int RemainingCoins;
 
     // Guarda as moedas separadamente para cada PlayerID.
@@ -29,6 +28,15 @@ public class CoinEventManager : MonoBehaviour
         }
 
         return 0;
+    }
+
+    /// <summary>
+    /// Define diretamente o total de um jogador (usado ao restaurar um checkpoint).
+    /// </summary>
+    public void SetCoins(int playerID, int total)
+    {
+        _playerCoins[playerID] = total;
+        PlayerOM.CoinsAreChanged(playerID, total);
     }
 
     private void OnEnable()
@@ -55,23 +63,18 @@ public class CoinEventManager : MonoBehaviour
         }
 
         _playerCoins[playerID] += amount;
+
+        // Cada moeda é um objeto, independente do valor (a grande vale 3 mas conta como 1 objeto)
         RemainingCoins = Mathf.Max(0, RemainingCoins - 1);
 
         int totalDoJogador = _playerCoins[playerID];
 
-        // Atualiza a velocidade e UI do jogador
         PlayerOM.CoinsAreChanged(playerID, totalDoJogador);
 
         Debug.Log(
             $"<color=yellow>[CoinEventManager]</color> " +
-            $"Player {playerID} recebeu +{amount} moeda(s). Total: {totalDoJogador} | Restantes: {RemainingCoins}"
+            $"Player {playerID} recebeu +{amount} ponto(s). Total: {totalDoJogador} | Moedas restantes: {RemainingCoins}"
         );
-
-        // Verifica se todas as moedas foram coletadas para encerrar o jogo
-        if (RemainingCoins == 0)
-        {
-            CheckWinnerAndEndGame();
-        }
     }
 
     /// <summary>
@@ -98,19 +101,6 @@ public class CoinEventManager : MonoBehaviour
         }
 
         return tie ? 0 : winnerID;
-    }
-
-    /// <summary>
-    /// Compara a pontuação dos jogadores e dispara o evento EndGame.
-    /// </summary>
-    private void CheckWinnerAndEndGame()
-    {
-        int winnerID = GetWinnerID();
-
-        Debug.Log($"<color=green>[CoinEventManager]</color> Fim de jogo! Vencedor calculado: Player {winnerID}");
-
-        // Invoca o evento GameOver no PlayerOM
-        PlayerOM.EndGame(winnerID);
     }
 
     public void ResetCoins(int playerID = 0)

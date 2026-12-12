@@ -18,7 +18,7 @@ public class GameMenager : MonoBehaviour
     [Header("Configurações de Cenas")]
     [SerializeField] private string cenaSplash = "CenaSplash";
     [SerializeField] private string cenaMenu = "MenuPrincipal";
-    [SerializeField] private string cenaGameplay = "GetStarted_Scene";
+    [SerializeField] private string[] fases = { "GetStarted_Scene", "Fase2" };
     [SerializeField] private string cenaGUI = "CenaGUI";
     [SerializeField] private string cenaWinGame = "CenaWinGame";
 
@@ -30,7 +30,7 @@ public class GameMenager : MonoBehaviour
     public int idVencedor = 0;
 
     private PlayerInput _playerInputNaCena;
-    private bool _transicaoWinIniciada = false;
+    private int _faseAtual = 0;
 
     private void Awake()
     {
@@ -42,26 +42,6 @@ public class GameMenager : MonoBehaviour
 
         SceneManager.sceneLoaded += OnSceneLoaded_General;
         GarantirAudioListenerUnico();
-    }
-
-    void LateUpdate()
-    {
-        // Só verifica se estiver ativamente no estado de Gameplay e se ainda não iniciou a transição
-        if (estadoAtual != GameState.Gameplay || _transicaoWinIniciada) return;
-
-        CoinEventManager coinEvent = FindObjectOfType<CoinEventManager>();
-
-        if (coinEvent != null && coinEvent.RemainingCoins <= 0)
-        {
-            _transicaoWinIniciada = true;
-
-            // Salva o ID do vencedor antes de trocar de cena
-            idVencedor = coinEvent.GetWinnerID();
-
-            Debug.Log($"<color=yellow>[GameManager]</color> Todas as moedas coletadas! Vencedor registrado: Player {idVencedor}. Carregando {cenaWinGame}.");
-
-            CarregarCena(cenaWinGame);
-        }
     }
 
     private void OnDestroy()
@@ -93,7 +73,9 @@ public class GameMenager : MonoBehaviour
     /// </summary>
     public void TrocarEstado(GameState novoEstado)
     {
-        if (estadoAtual == novoEstado) return;
+        // Gameplay é permitido repetir: ao ir de uma fase para outra o estado continua Gameplay,
+        // mas a CenaGUI e o PlayerInput precisam ser configurados de novo.
+        if (estadoAtual == novoEstado && novoEstado != GameState.Gameplay) return;
 
         estadoAtual = novoEstado;
         Debug.Log($"<color=cyan>[GameManager]</color> Novo Estado: <b>{estadoAtual}</b>");
@@ -103,7 +85,7 @@ public class GameMenager : MonoBehaviour
             case GameState.Iniciando:
                 break;
             case GameState.Gameplay:
-                _transicaoWinIniciada = false; // Reseta a trava ao entrar na partida
+                Time.timeScale = 1f;
                 IniciarConfiguracaoGameplay();
                 break;
             case GameState.MenuPrincipal:
@@ -152,6 +134,24 @@ public class GameMenager : MonoBehaviour
         SceneManager.LoadScene(nomeDaCena);
     }
 
+    /// <summary>
+    /// Vai para a próxima fase da lista. Depois da última, volta ao menu.
+    /// </summary>
+    public void CarregarProximaFase()
+    {
+        int proxima = _faseAtual + 1;
+
+        if (proxima < fases.Length)
+        {
+            CarregarCena(fases[proxima]);
+        }
+        else
+        {
+            LevelProgress.Clear();
+            CarregarCena(cenaMenu); // fim do jogo
+        }
+    }
+
     private void AoTerminarDeCarregar(Scene cena, LoadSceneMode modo)
     {
         // Importante: Desinscrever sempre para evitar vazamento de memória
@@ -184,8 +184,11 @@ public class GameMenager : MonoBehaviour
             TrocarEstado(GameState.Iniciando);
         else if (nomeCena == cenaMenu)
             TrocarEstado(GameState.MenuPrincipal);
-        else if (nomeCena == cenaGameplay)
+        else if (System.Array.IndexOf(fases, nomeCena) >= 0)
+        {
+            _faseAtual = System.Array.IndexOf(fases, nomeCena);
             TrocarEstado(GameState.Gameplay);
+        }
         else if (nomeCena == cenaWinGame)
             TrocarEstado(GameState.WinGame);
     }
@@ -209,7 +212,7 @@ public class GameMenager : MonoBehaviour
 
     private void GarantirAudioListenerUnico()
     {
-        var listeners = FindObjectsOfType<AudioListener>();
+        var listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
         if (listeners == null || listeners.Length <= 1) return;
 
         AudioListener manter = null;

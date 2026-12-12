@@ -23,7 +23,9 @@ public class CoinUI : MonoBehaviour
         {
             coinText.color = Color.yellow;
         }
-        AtualizarUI(targetPlayerID, 0);
+
+        CoinEventManager coinEvent = FindFirstObjectByType<CoinEventManager>();
+        AtualizarUI(targetPlayerID, coinEvent != null ? coinEvent.GetCurrentTotal(targetPlayerID) : 0);
     }
 
     private void AtualizarUI(int playerID, int total)

@@ -7,8 +7,13 @@ public static class PlayerOM
     public static event Action<int, int> CoinCollected;
     public static event Action<int> GameOver;
 
+    // Novos (etapa 3)
+    public static event Action<string> CoinRemoved;
+    public static event Action CheckpointReached;
+    public static event Action<int, int> LevelCompleted; // (pontos coletados, pontos totais)
+
     /// <summary>
-    /// Chamado pelos scripts de coleta (CoinPickup / Pickup) quando um player pega uma moeda.
+    /// Chamado pela moeda quando ela é destruída por tiros.
     /// </summary>
     public static void CollectCoin(int playerID, int amount)
     {
@@ -29,5 +34,20 @@ public static class PlayerOM
     public static void EndGame(int winnerID)
     {
         GameOver?.Invoke(winnerID);
+    }
+
+    public static void RemoveCoin(string coinID)
+    {
+        CoinRemoved?.Invoke(coinID);
+    }
+
+    public static void ReachCheckpoint()
+    {
+        CheckpointReached?.Invoke();
+    }
+
+    public static void CompleteLevel(int collected, int total)
+    {
+        LevelCompleted?.Invoke(collected, total);
     }
 }

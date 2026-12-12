@@ -4,38 +4,26 @@ using TMPro;
 public class GameplayUI : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI player1CoinsText;
-    [SerializeField] private TextMeshProUGUI player2CoinsText;    
+    [SerializeField] private TextMeshProUGUI player2CoinsText;
     private string prefixoP1 = "P1: ";
     private string prefixoP2 = "P2: ";
 
     private void OnEnable()
     {
-        // Se inscreve no evento de coleta de moeda
-        PlayerOM.CoinCollected += OnCoinCollected;
+        // Atualiza sempre que o saldo de um jogador mudar (inclui restauração de checkpoint)
+        PlayerOM.ChangeCoins += AtualizarTexto;
     }
 
     private void OnDisable()
     {
-        // Cancela a inscrição ao desativar/mudar de cena
-        PlayerOM.CoinCollected -= OnCoinCollected;
+        PlayerOM.ChangeCoins -= AtualizarTexto;
     }
 
     private void Start()
     {
-        // Reseta o placar visual ao iniciar
-        AtualizarTexto(1, 0);
-        AtualizarTexto(2, 0);
-    }
-
-    private void OnCoinCollected(int playerID, int amount)
-    {
-        // Busca o total acumulado direto do CoinEventManager na cena
-        CoinEventManager coinEvent = FindObjectOfType<CoinEventManager>();
-        if (coinEvent != null)
-        {
-            int total = coinEvent.GetCurrentTotal(playerID);
-            AtualizarTexto(playerID, total);
-        }
+        CoinEventManager coinEvent = FindFirstObjectByType<CoinEventManager>();
+        AtualizarTexto(1, coinEvent != null ? coinEvent.GetCurrentTotal(1) : 0);
+        AtualizarTexto(2, coinEvent != null ? coinEvent.GetCurrentTotal(2) : 0);
     }
 
     private void AtualizarTexto(int playerID, int total)
