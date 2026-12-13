@@ -9,8 +9,9 @@ public class Bullet : MonoBehaviour
     private Vector3 _direction;
     private int _ownerID;
     private float _timer;
+    private bool _finished;
 
-    // Na etapa 5 a Pool vai preencher isso para devolver a bala em vez de destruir.
+    // Preenchido pela Pool (AutoShooter) para devolver a bala em vez de destruir
     public Action<Bullet> OnFinished;
 
     public void Launch(Vector3 position, Vector3 direction, int ownerID)
@@ -20,10 +21,13 @@ public class Bullet : MonoBehaviour
         transform.forward = _direction;
         _ownerID = ownerID;
         _timer = 0f;
+        _finished = false;
     }
 
     private void Update()
     {
+        if (_finished) return;
+
         transform.position += _direction * speed * Time.deltaTime;
 
         _timer += Time.deltaTime;
@@ -33,6 +37,8 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (_finished) return;
+
         Coin coin = other.GetComponentInParent<Coin>();
         if (coin != null)
         {
@@ -51,7 +57,10 @@ public class Bullet : MonoBehaviour
 
     private void Finish()
     {
-        if (OnFinished != null) OnFinished(this);
-        else Destroy(gameObject);
+        if (_finished) return;
+        _finished = true;
+
+        if (OnFinished != null) OnFinished(this); // devolve para a Pool
+        else Destroy(gameObject);                  // fallback sem Pool
     }
 }

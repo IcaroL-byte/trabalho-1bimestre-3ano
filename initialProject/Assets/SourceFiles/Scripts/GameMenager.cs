@@ -152,6 +152,24 @@ public class GameMenager : MonoBehaviour
         }
     }
 
+    public void IniciarNovoJogo()
+    {
+        LevelProgress.Clear();
+        CarregarCena(fases[0]);
+    }
+
+    public void CarregarSlot(int slot)
+    {
+        // TODO etapa 6: ler o save do slot, recarregar a fase salva e restaurar o checkpoint
+        Debug.LogWarning($"[GameManager] CarregarSlot({slot}) ainda não implementado (etapa 6).");
+    }
+
+    public void VoltarAoMenu()
+    {
+        Time.timeScale = 1f;
+        CarregarCena(cenaMenu);
+    }
+
     private void AoTerminarDeCarregar(Scene cena, LoadSceneMode modo)
     {
         // Importante: Desinscrever sempre para evitar vazamento de memória
