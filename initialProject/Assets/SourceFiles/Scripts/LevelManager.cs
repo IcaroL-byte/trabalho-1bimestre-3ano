@@ -39,7 +39,7 @@ public class LevelManager : MonoBehaviour
         }
         else
         {
-            // Caso contrário, utiliza os dados do checkpoint.
+            // Caso contrï¿½rio, utiliza os dados do checkpoint.
             CheckpointData checkpoint =
                 LevelProgress.GetFor(gameObject.scene.name);
 
@@ -99,7 +99,7 @@ public class LevelManager : MonoBehaviour
             _checkpointPosition = checkpoint.position;
         }
 
-        // Verifica se existe um salvamento manual aguardando restauração.
+        // Verifica se existe um salvamento manual aguardando restauraï¿½ï¿½o.
         GameSaveData pending = GameSaveData.PendingLoad;
 
         if (pending != null &&
@@ -121,7 +121,7 @@ public class LevelManager : MonoBehaviour
             return;
         }
 
-        // Se não existe save manual, restaura o checkpoint normalmente.
+        // Se nï¿½o existe save manual, restaura o checkpoint normalmente.
         if (checkpoint != null)
         {
             if (player != null)
@@ -180,7 +180,7 @@ public class LevelManager : MonoBehaviour
         if (player == null)
         {
             Debug.LogError(
-                "[LevelManager] Jogador não encontrado. Save cancelado."
+                "[LevelManager] Jogador nï¿½o encontrado. Save cancelado."
             );
 
             return null;
@@ -208,9 +208,7 @@ public class LevelManager : MonoBehaviour
 
     public void CompleteLevel()
     {
-        if (_completed)
-            return;
-
+        
         _completed = true;
 
         CoinEventManager coinEvent =
