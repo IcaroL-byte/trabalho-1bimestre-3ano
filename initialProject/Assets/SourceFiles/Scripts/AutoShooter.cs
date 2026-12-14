@@ -1,8 +1,12 @@
+
 using UnityEngine;
 using UnityEngine.Pool;
 
 public class AutoShooter : MonoBehaviour
 {
+    [Header("Botão de tiro")]
+    [SerializeField] private int mouseButton = 0;
+
     [Header("Tiro")]
     [SerializeField] private Bullet bulletPrefab;
     [SerializeField] private Transform firePoint;
@@ -25,9 +29,10 @@ public class AutoShooter : MonoBehaviour
     private void Awake()
     {
         _player = GetComponentInParent<Player>();
-        if (firePoint == null) firePoint = transform;
 
-        // Pasta na hierarquia para organizar as balas da Pool
+        if (firePoint == null)
+            firePoint = transform;
+
         _container = new GameObject("BulletPool").transform;
 
         _pool = new ObjectPool<Bullet>(
@@ -43,7 +48,8 @@ public class AutoShooter : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_pool != null) _pool.Dispose();
+        if (_pool != null)
+            _pool.Dispose();
     }
 
     private void Update()
@@ -51,22 +57,33 @@ public class AutoShooter : MonoBehaviour
         poolTotalCreated = _pool.CountAll;
         poolInactive = _pool.CountInactive;
 
-        if (Time.time < _nextFireTime) return;
+        // Só dispara enquanto o botão estiver pressionado.
+        if (!Input.GetMouseButton(mouseButton))
+            return;
+
+        if (Time.time < _nextFireTime)
+            return;
 
         Coin target = FindNearestCoin();
-        if (target == null) return;
+
+        if (target == null)
+            return;
 
         Vector3 direction = GetCenter(target) - firePoint.position;
 
         Bullet bullet = _pool.Get();
-        bullet.Launch(firePoint.position, direction, _player != null ? _player.PlayerID : 1);
+
+        bullet.Launch(
+            firePoint.position,
+            direction,
+            _player != null ? _player.PlayerID : 1
+        );
 
         _nextFireTime = Time.time + fireInterval;
     }
 
     // ---------- Callbacks da ObjectPool ----------
 
-    // Chamado só quando a Pool não tem nenhuma bala disponível
     private Bullet CreateBullet()
     {
         Bullet bullet = Instantiate(bulletPrefab, _container);
@@ -74,22 +91,18 @@ public class AutoShooter : MonoBehaviour
         return bullet;
     }
 
-    // Ao pegar uma bala da Pool
     private void OnGetBullet(Bullet bullet)
     {
         bullet.gameObject.SetActive(true);
     }
 
-    // Ao devolver uma bala para a Pool
     private void OnReleaseBullet(Bullet bullet)
     {
         bullet.gameObject.SetActive(false);
     }
 
-    // Só acontece se a Pool passar do maxSize
     private void OnDestroyBullet(Bullet bullet)
     {
-        // A bala pode já ter sido destruída junto com a cena
         if (bullet != null)
             Destroy(bullet.gameObject);
     }
@@ -103,25 +116,35 @@ public class AutoShooter : MonoBehaviour
 
     private Coin FindNearestCoin()
     {
-        Coin[] coins = FindObjectsByType<Coin>(FindObjectsSortMode.None);
+        Coin[] coins = FindObjectsByType<Coin>(
+            FindObjectsSortMode.None
+        );
+
         Coin nearest = null;
         float best = maxRange * maxRange;
 
         foreach (Coin c in coins)
         {
-            float d = (GetCenter(c) - firePoint.position).sqrMagnitude;
+            float d = (
+                GetCenter(c) - firePoint.position
+            ).sqrMagnitude;
+
             if (d < best)
             {
                 best = d;
                 nearest = c;
             }
         }
+
         return nearest;
     }
 
     private Vector3 GetCenter(Coin coin)
     {
         Collider col = coin.GetComponent<Collider>();
-        return col != null ? col.bounds.center : coin.transform.position;
+
+        return col != null
+            ? col.bounds.center
+            : coin.transform.position;
     }
 }

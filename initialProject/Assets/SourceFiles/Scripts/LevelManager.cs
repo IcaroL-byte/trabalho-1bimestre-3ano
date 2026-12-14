@@ -206,10 +206,18 @@ public class LevelManager : MonoBehaviour
         );
     }
 
+
     public void CompleteLevel()
     {
-        
+        if (_completed)
+        {
+            Debug.Log("[LevelManager] Fase já foi concluída. Ignorando chamada duplicada.");
+            return;
+        }
+
         _completed = true;
+
+        Debug.Log("[LevelManager] Fase concluída! Enviando evento de vitória.");
 
         CoinEventManager coinEvent =
             FindFirstObjectByType<CoinEventManager>();
@@ -220,6 +228,7 @@ public class LevelManager : MonoBehaviour
 
         PlayerOM.CompleteLevel(collected, _totalPoints);
     }
+
 
     public void RestoreCheckpoint()
     {

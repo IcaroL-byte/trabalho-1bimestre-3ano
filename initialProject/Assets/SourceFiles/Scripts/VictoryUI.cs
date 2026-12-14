@@ -1,48 +1,58 @@
+
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using System.Collections;
 
 public class VictoryUI : MonoBehaviour
 {
+    [Header("Interface")]
     [SerializeField] private GameObject panel;
     [SerializeField] private TextMeshProUGUI messageText;
-    [SerializeField]
-    private InputAction continueAction =
-        new InputAction("Continue", InputActionType.Button, "<Keyboard>/enter");
+
+    [Header("Tempo de exibição")]
+    [SerializeField] private float tempoNaTela = 3f;
 
     private bool _visible;
 
     private void OnEnable()
     {
         PlayerOM.LevelCompleted += Show;
-        continueAction.performed += OnContinue;
-        continueAction.Enable();
     }
 
     private void OnDisable()
     {
         PlayerOM.LevelCompleted -= Show;
-        continueAction.performed -= OnContinue;
-        continueAction.Disable();
-        if (_visible) Time.timeScale = 1f;
+        Time.timeScale = 1f;
     }
 
-    private void Start() { panel.SetActive(false); }
+    private void Start()
+    {
+        panel.SetActive(false);
+    }
 
     private void Show(int collected, int total)
     {
+        if (_visible)
+            return;
+
         _visible = true;
-        messageText.text = $"Fase concluída!\nMoedas: {collected} / {total}\nPressione ENTER para continuar";
+
+        messageText.text =
+            $"FASE CONCLUÍDA!\n\nMoedas coletadas: {collected} / {total}";
+
         panel.SetActive(true);
+
         Time.timeScale = 0f;
+
+        StartCoroutine(AguardarETrocarDeFase());
     }
 
-    private void OnContinue(InputAction.CallbackContext ctx)
+    private IEnumerator AguardarETrocarDeFase()
     {
-        if (!_visible) return;
-        _visible = false;
+        yield return new WaitForSecondsRealtime(tempoNaTela);
+
         Time.timeScale = 1f;
-        panel.SetActive(false);
+
         GameMenager.Instance.CarregarProximaFase();
     }
 }

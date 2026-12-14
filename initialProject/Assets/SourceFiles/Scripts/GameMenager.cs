@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -51,16 +52,6 @@ public class GameMenager : MonoBehaviour
         GarantirAudioListenerUnico();
     }
 
-    private void OnEnable()
-    {
-        PlayerOM.LevelCompleted += AoCompletarFase;
-    }
-
-    private void OnDisable()
-    {
-        PlayerOM.LevelCompleted -= AoCompletarFase;
-    }
-
     private void OnDestroy()
     {
         if (Instance == this)
@@ -88,15 +79,6 @@ public class GameMenager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-    }
-
-    private void AoCompletarFase(int collected, int total)
-    {
-        Debug.Log(
-            $"<color=yellow>[GameManager]</color> Fase concluída! Moedas: {collected}/{total}. Avançando..."
-        );
-
-        CarregarProximaFase();
     }
 
     /// <summary>
@@ -194,6 +176,7 @@ public class GameMenager : MonoBehaviour
     /// <summary>
     /// Vai para a próxima fase da lista.
     /// Depois da última, volta ao menu.
+    /// Chamado pelo VictoryUI após exibir o resultado.
     /// </summary>
     public void CarregarProximaFase()
     {

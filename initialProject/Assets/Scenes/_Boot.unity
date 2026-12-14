@@ -167,6 +167,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7884863085541360355, guid: add7b67332e1d124b844e602eb27b29d, type: 3}
+      propertyPath: fases.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7884863085541360355, guid: add7b67332e1d124b844e602eb27b29d, type: 3}
+      propertyPath: 'fases.Array.data[2]'
+      value: MenuPrincipal
+      objectReference: {fileID: 0}
     - target: {fileID: 8207006086667115478, guid: add7b67332e1d124b844e602eb27b29d, type: 3}
       propertyPath: m_Name
       value: GameManager

@@ -20,6 +20,12 @@ namespace StarterAssets
 		public bool cursorLocked = true;
 		public bool cursorInputForLook = true;
 
+        public bool shoot;
+
+        public void ShootInput(bool newShootState)
+        {
+            shoot = newShootState;
+        }
 
 
 #if ENABLE_INPUT_SYSTEM
@@ -50,7 +56,7 @@ namespace StarterAssets
 		}
 #endif
 
-			private void Awake()
+        private void Awake()
 	{
 		SetCursorState(cursorLocked);
 		Cursor.visible = false;

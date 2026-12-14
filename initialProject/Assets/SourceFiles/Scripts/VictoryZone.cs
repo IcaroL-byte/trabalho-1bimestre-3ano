@@ -1,27 +1,27 @@
-using UnityEngine;
 
+using UnityEngine;
 
 public class VictoryZone : MonoBehaviour
 {
-    private void Reset() { GetComponent<Collider>().isTrigger = true; }
+    private bool _activated;
+
+    private void Reset()
+    {
+        GetComponent<Collider>().isTrigger = true;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log($"[VictoryZone] Algo entrou: {other.name}");
-
-        if (other.GetComponentInParent<Player>() == null) 
-        {
-            Debug.LogWarning("[VictoryZone] O objeto não tem o script Player!");
+        if (_activated)
             return;
-        }
 
-        if (LevelManager.Instance == null) 
-        {
-            Debug.LogError("[VictoryZone] LevelManager.Instance está nulo na cena!");
+        if (other.GetComponentInParent<Player>() == null)
             return;
-        }
 
-        Debug.Log("[VictoryZone] Chamando CompleteLevel...");
+        if (LevelManager.Instance == null)
+            return;
+
+        _activated = true;
         LevelManager.Instance.CompleteLevel();
     }
 }
