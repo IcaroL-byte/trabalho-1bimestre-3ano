@@ -4,37 +4,39 @@ using UnityEngine;
 public class CoinEventManager : MonoBehaviour
 {
     [Header("Status da Fase")]
-    [Tooltip("Quantidade de moedas (objetos) restantes no mapa.")]
+    [Tooltip("Quantidade de objetos de moeda restantes no mapa.")]
     public int RemainingCoins;
 
-    // Guarda as moedas separadamente para cada PlayerID.
-    private Dictionary<int, int> _playerCoins = new Dictionary<int, int>();
+    private Dictionary<int, int> _playerCoins =
+        new Dictionary<int, int>();
 
     private void Start()
     {
         UpdateRemainingCoinsCount();
+
+        // Garante que o HUD comece mostrando o saldo correto.
+        foreach (var pair in _playerCoins)
+            PlayerOM.CoinsAreChanged(pair.Key, pair.Value);
     }
 
     public void UpdateRemainingCoinsCount()
     {
-        RemainingCoins = FindObjectsByType<Coin>(FindObjectsSortMode.None).Length;
+        RemainingCoins =
+            FindObjectsByType<Coin>(FindObjectsSortMode.None).Length;
     }
 
     public int GetCurrentTotal(int playerID)
     {
-        if (_playerCoins.TryGetValue(playerID, out int coins))
-        {
-            return coins;
-        }
-
-        return 0;
+        return _playerCoins.TryGetValue(playerID, out int coins)
+            ? coins
+            : 0;
     }
 
-    /// <summary>
-    /// Define diretamente o total de um jogador (usado ao restaurar um checkpoint).
-    /// </summary>
     public void SetCoins(int playerID, int total)
     {
+        if (playerID <= 0)
+            return;
+
         _playerCoins[playerID] = total;
         PlayerOM.CoinsAreChanged(playerID, total);
     }
@@ -53,33 +55,29 @@ public class CoinEventManager : MonoBehaviour
     {
         if (playerID <= 0)
         {
-            Debug.LogWarning($"[CoinEventManager] Tentativa de adicionar moedas para PlayerID inválido: {playerID}");
+            Debug.LogWarning(
+                $"[CoinEventManager] PlayerID inválido: {playerID}"
+            );
             return;
         }
 
         if (!_playerCoins.ContainsKey(playerID))
-        {
             _playerCoins.Add(playerID, 0);
-        }
 
         _playerCoins[playerID] += amount;
 
-        // Cada moeda é um objeto, independente do valor (a grande vale 3 mas conta como 1 objeto)
         RemainingCoins = Mathf.Max(0, RemainingCoins - 1);
 
-        int totalDoJogador = _playerCoins[playerID];
+        int total = _playerCoins[playerID];
 
-        PlayerOM.CoinsAreChanged(playerID, totalDoJogador);
+        PlayerOM.CoinsAreChanged(playerID, total);
 
         Debug.Log(
-            $"<color=yellow>[CoinEventManager]</color> " +
-            $"Player {playerID} recebeu +{amount} ponto(s). Total: {totalDoJogador} | Moedas restantes: {RemainingCoins}"
+            $"[CoinEventManager] Player {playerID}: +{amount} | " +
+            $"Total: {total} | Restantes: {RemainingCoins}"
         );
     }
 
-    /// <summary>
-    /// Retorna o ID do jogador com a maior quantidade de moedas (0 em caso de empate).
-    /// </summary>
     public int GetWinnerID()
     {
         int winnerID = 0;
@@ -107,9 +105,9 @@ public class CoinEventManager : MonoBehaviour
     {
         if (playerID == 0)
         {
-            List<int> playerIDs = new List<int>(_playerCoins.Keys);
+            List<int> ids = new List<int>(_playerCoins.Keys);
 
-            foreach (int id in playerIDs)
+            foreach (int id in ids)
             {
                 _playerCoins[id] = 0;
                 PlayerOM.CoinsAreChanged(id, 0);
@@ -119,10 +117,6 @@ public class CoinEventManager : MonoBehaviour
             return;
         }
 
-        if (_playerCoins.ContainsKey(playerID))
-        {
-            _playerCoins[playerID] = 0;
-            PlayerOM.CoinsAreChanged(playerID, 0);
-        }
+        SetCoins(playerID, 0);
     }
 }

@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 public class MainMenuUI : MonoBehaviour
 {
+    [Header("Botões do Menu")]
     [SerializeField] private Button continuarButton;
     [SerializeField] private Button novoJogoButton;
     [SerializeField] private Button carregarButton;
@@ -11,15 +12,37 @@ public class MainMenuUI : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // "Continuar Jogo" só aparece se o slot 0 (autosave) existir
-        continuarButton.gameObject.SetActive(SaveManager.SlotExists(0));
+        // Só mostra Continuar se o slot 0 tiver dados válidos.
+        bool existeSave = SaveManager.Load(0) != null;
 
-        continuarButton.onClick.AddListener(() => GameMenager.Instance.CarregarSlot(0));
-        novoJogoButton.onClick.AddListener(() => GameMenager.Instance.IniciarNovoJogo());
-        carregarButton.onClick.AddListener(() => GameMenager.Instance.CarregarSlot(1));
-        sairButton.onClick.AddListener(() => GameMenager.Instance.SairDoJogo());
+        continuarButton.gameObject.SetActive(existeSave);
+
+        continuarButton.onClick.AddListener(
+            () => GameMenager.Instance.CarregarSlot(0)
+        );
+
+        novoJogoButton.onClick.AddListener(
+            () => GameMenager.Instance.IniciarNovoJogo()
+        );
+
+        carregarButton.onClick.AddListener(
+            () => GameMenager.Instance.CarregarSlot(1)
+        );
+
+        sairButton.onClick.AddListener(
+            () => GameMenager.Instance.SairDoJogo()
+        );
+    }
+
+    private void OnDestroy()
+    {
+        continuarButton.onClick.RemoveAllListeners();
+        novoJogoButton.onClick.RemoveAllListeners();
+        carregarButton.onClick.RemoveAllListeners();
+        sairButton.onClick.RemoveAllListeners();
     }
 }

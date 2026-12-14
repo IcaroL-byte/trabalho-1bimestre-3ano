@@ -6,7 +6,7 @@ public class GameplayUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI player1CoinsText;
     [SerializeField] private TextMeshProUGUI player2CoinsText;
     private string prefixoP1 = "P1: ";
-    private string prefixoP2 = "P2: ";
+   
 
     private void OnEnable()
     {
@@ -32,9 +32,6 @@ public class GameplayUI : MonoBehaviour
         {
             player1CoinsText.text = $"{prefixoP1}{total}";
         }
-        else if (playerID == 2 && player2CoinsText != null)
-        {
-            player2CoinsText.text = $"{prefixoP2}{total}";
-        }
+       
     }
 }
